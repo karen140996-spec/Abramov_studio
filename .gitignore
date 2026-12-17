@@ -1,0 +1,14 @@
+/dist/
+.env
+.env.*
+!.env.example
+/node_modules/
+/data/
+/.test-*/
+.DS_Store
+*.sqlite*
+
+/.pnpm-store/
+
+/Abramov-Studio-prompt.md
+/Abramov-Studio-research.md
