@@ -1,0 +1,36 @@
+.booking,
+.pointer,
+.widget-options,
+.toggle,
+[data-copy],
+.menu-btn,
+[data-play],
+#usePlan,
+.privacy,
+form button {
+  display: none;
+}
+.workbench noscript {
+  max-width: 24rem;
+  margin: 1.8rem auto 0;
+  background: var(--paper);
+  position: relative;
+}
+@media (max-width: 1050px) {
+  .bar {
+    padding: 0.9rem 0;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+  header nav {
+    display: flex;
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  header nav a {
+    font-size: 1rem;
+    padding: 0;
+    border: none;
+  }
+}

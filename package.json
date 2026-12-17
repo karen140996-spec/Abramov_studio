@@ -1,0 +1,21 @@
+{
+  "name": "abramov-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env server.mjs --local-test",
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "build": "node --env-file-if-exists=.env build.mjs",
+    "test": "node --test tests/site.test.mjs",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.3",
+    "playwright": "1.62.1",
+    "prettier": "3.5.3"
+  }
+}
