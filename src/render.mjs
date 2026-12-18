@@ -1,3 +1,4 @@
+import { projectList, workSection, projectPage } from './projects.mjs'
 import { serviceCopy } from './services.mjs'
 import { articles } from './guides.mjs'
 import { pathFor, services, guides } from './routes.mjs'
@@ -18,7 +19,11 @@ export function render(config, lang, id) {
     audit: t('Доработка и аудит', 'Software modernisation'),
     other: t('Другая задача', 'Something else'),
   }
+  const projects = projectList(lang)
+  const project = projects[id]
   const labels = {
+    cash: esc(projects.cash.name),
+    swell: esc(projects.swell.name),
     ...names,
     home: t('Главная', 'Home'),
     services: t('Услуги', 'Services'),
@@ -43,6 +48,7 @@ export function render(config, lang, id) {
       guides: t('Руководства для заказчиков', 'Planning a software project'),
       missing: labels.missing,
     }[id] ||
+    project?.name ||
     guide?.title ||
     (variant ? service.alt[0] : service.title)
   const description =
@@ -72,6 +78,7 @@ export function render(config, lang, id) {
         'Check the address or return to the home page.',
       ),
     }[id] ||
+    project?.summary ||
     guide?.summary ||
     service?.lead
   const is404 = id === 'missing'
@@ -103,7 +110,7 @@ export function render(config, lang, id) {
   const nav = ['services', 'examples', 'pricing', 'guides', 'contact']
     .map(
       (k) =>
-        `<a href="${k === 'examples' ? path('home') + '#scope' : path(k)}" ${k === id ? 'aria-current="page"' : ''}>${labels[k]}</a>`,
+        `<a href="${k === 'examples' ? path('home') + '#projects' : path(k)}" ${k === id ? 'aria-current="page"' : ''}>${labels[k]}</a>`,
     )
     .join('')
   const langs = ['ru', 'en']
@@ -208,9 +215,13 @@ export function render(config, lang, id) {
   function home() {
     return `<section class="hero"><div class="pitch"><h1>${t('<span>Разрабатываем</span> <span>сайты, приложения</span> <span>и сложные IT-системы</span>', 'Custom websites, apps and business software')}</h1>
       <p>${description}</p><div class="actions">${button()}<a href="#demo" data-play class="btn pale">${icon('play')}${t('Попробовать демо', 'Try the demo')}</a></div></div>${demo(t)}</section>
-      ${groups()}${proposal(t)}${caseContent}${process()}${guidesList()}`
+      ${groups()}${workSection(projects, path, t)}${proposal(t)}${caseContent}${process()}${guidesList()}`
   }
   function detail(s) {
+    const relatedProject = Object.entries(projects).find(([, item]) => item.service === id)
+    const projectLink = relatedProject
+      ? `<a class="text-link" href="${path(relatedProject[0])}">${icon('layers')}${esc(relatedProject[1].name)} · ${relatedProject[1].type}</a>`
+      : ''
     return (
       intro(button(variant ? s.alt[1] : s.action)) +
       pair(
@@ -218,7 +229,7 @@ export function render(config, lang, id) {
         `<ul>${s.tasks.map((x) => '<li>' + x + '</li>').join('')}</ul>`,
       ) +
       `<section id="example" class="section split"><div><p class="caption">${icon('code')}${t('Демо · пример задачи', 'Demo · sample project')}</p><h2>${s.example}</h2></div><div>${s.steps.map((x) => '<p>' + x + '</p>').join('')}
-      ${['mobile', 'mvp'].includes(id) ? `<a class="text-link" href="${path('home')}#demo">${icon('play')}${t('Попробовать запись', 'Try the booking flow')}</a>` : ''}</div></section>` +
+      ${projectLink}${['mobile', 'mvp'].includes(id) ? `<a class="text-link" href="${path('home')}#demo">${icon('play')}${t('Попробовать запись', 'Try the booking flow')}</a>` : ''}</div></section>` +
       pair(
         t('Состав работ', 'Scope of work'),
         `<p>${s.work}</p><h3>${t('С вашей стороны', 'Your input')}</h3><p>${s.owner}</p><h3>${t('Что влияет на стоимость и сроки', 'Budget and timing')}</h3><p>${s.cost}</p><a class="text-link" href="${path('pricing')}">${t('Как оценить проект', 'How to estimate a project')}</a>`,
@@ -277,30 +288,32 @@ export function render(config, lang, id) {
       <button type="button" data-copy="checklist" class="btn pale">${icon('copy')}${t('Скопировать чек-лист', 'Copy checklist')}</button></div>
       <h2>${t('Следующий шаг', 'Next step')}</h2>${rows(a.next)}</div></article>`
   }
-  const content = service
-    ? detail(service)
-    : guide
-      ? article(guide)
-      : id === 'home'
-        ? home()
-        : id === 'services'
-          ? intro(button()) +
-            groups() +
-            pair(t('Посмотрите примеры', 'Explore examples'), rows(['pricing', 'guides']))
-          : id === 'pricing'
-            ? pricing()
-            : id === 'guides'
-              ? intro() + guidesList()
-              : is404
-                ? intro(`<a class="btn" href="${path('home')}">${labels.home}</a>`)
-                : intro()
+  const content = project
+    ? projectPage(project, t, button, path, names[project.service])
+    : service
+      ? detail(service)
+      : guide
+        ? article(guide)
+        : id === 'home'
+          ? home()
+          : id === 'services'
+            ? intro(button()) + groups() + workSection(projects, path, t)
+            : id === 'pricing'
+              ? pricing()
+              : id === 'guides'
+                ? intro() + guidesList()
+                : is404
+                  ? intro(`<a class="btn" href="${path('home')}">${labels.home}</a>`)
+                  : intro()
   const pageTitle =
-    (id === 'home'
-      ? t(
-          'Заказная разработка сайтов, приложений и IT-систем',
-          'Custom websites, apps and business software',
-        )
-      : h1) +
+    (project
+      ? project.name + ' · ' + project.type
+      : id === 'home'
+        ? t(
+            'Заказная разработка сайтов, приложений и IT-систем',
+            'Custom websites, apps and business software',
+          )
+        : h1) +
     ' — ' +
     config.name
   const schema = [{ '@type': 'Organization', name: config.name, url: absolute('home') }]
@@ -310,7 +323,7 @@ export function render(config, lang, id) {
       itemListElement: crumbs.map((key, i) => ({
         '@type': 'ListItem',
         position: i + 1,
-        name: crumbTitle(key),
+        name: project && key === id ? project.name : crumbTitle(key),
         item: absolute(key),
       })),
     })
@@ -332,6 +345,7 @@ ${
 <link rel="alternate" hreflang="x-default" href="${absolute(id, 'en')}">
 <meta property="og:url" content="${absolute(id)}">`
 }
+${project ? `<meta property="og:image" content="${config.origin + project.screens[0].src}"><meta property="og:image:alt" content="${esc(project.screens[0].alt)}">` : ''}
 <meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="${guide ? 'article' : 'website'}"><meta property="og:locale" content="${t('ru_RU', 'en_US')}">
 <link rel="icon" href="/mark.svg"><link rel="preload" href="/${t('cyrillic', 'latin')}.woff2" as="font" type="font/woff2" crossorigin>
@@ -340,7 +354,7 @@ ${
 <body data-page="${id}" data-variant="${id === 'mvp' ? config.variant : ''}" data-test="${config.test}" ${analytics ? `data-analytics="available"` : ''}>
 ${header}
 ${analytics ? `<aside class="container privacy"><details open><summary>${t('Настройки аналитики', 'Analytics settings')}${icon('plus')}</summary><p>${t('Можно разрешить статистику посещений и источников перехода. Это не влияет на отправку заявки.', 'Allow visit and referral measurement. Your choice doesn’t affect enquiries.')}</p><button data-allow="yes" class="btn">${t('Разрешить', 'Allow')}</button> <button data-allow="no" class="btn pale">${t('Отказаться', 'Decline')}</button><p role="status"></p></details></aside>` : ''}
-<main id="main" class="container">${breadcrumb}${content}${is404 ? '' : projectForm(t, config, lang, names, service ? id : '')}</main>${footer}
+<main id="main" class="container">${breadcrumb}${content}${is404 ? '' : projectForm(t, config, lang, names, project?.service || (service ? id : ''))}</main>${footer}
 
 </body></html>`
 }

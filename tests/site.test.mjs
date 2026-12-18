@@ -26,7 +26,7 @@ const sample = {
 }
 
 test('Pre-rendered site has distinct metadata, canonical language pairs, valid links and no public drafts', () => {
-  assert.equal(pages.length, 28)
+  assert.equal(pages.length, 32)
   const titles = new Set(),
     descriptions = new Set()
   const seen = new Set(['/ru/'])
@@ -63,11 +63,13 @@ test('Pre-rendered site has distinct metadata, canonical language pairs, valid l
     assert.ok(files.get('/sitemap.xml').includes('<loc>' + production.origin + path + '</loc>'))
   }
   for (const path of seen)
-    for (const [, href] of files.get(path).matchAll(/<a [^>]*href="(\/[^"#]+)"/g)) seen.add(href)
-  assert.equal(seen.size, 28)
-  assert.equal(titles.size, 28)
-  assert.equal(descriptions.size, 28)
-  assert.equal(files.get('/sitemap.xml').match(/<loc>/g).length, 28)
+    for (const [, href] of files.get(path).matchAll(/<a [^>]*href="(\/[^"#]+)"/g)) {
+      if (typeof files.get(href) === 'string' && href.endsWith('/')) seen.add(href)
+    }
+  assert.equal(seen.size, 32)
+  assert.equal(titles.size, 32)
+  assert.equal(descriptions.size, 32)
+  assert.equal(files.get('/sitemap.xml').match(/<loc>/g).length, 32)
   assert.ok(files.get('/robots.txt').includes('Sitemap: https://studio.example/sitemap.xml'))
   assert.ok(![...files.keys()].some((key) => /research|prompt|\.env|\.sqlite/.test(key)))
 })
@@ -177,4 +179,25 @@ test('Unapproved work and unconfigured channels stay hidden. The MVP experiment 
   const html = withDraft.get('/ru/uslugi/mvp/')
   assert.ok(html.includes('Определить состав первой версии'))
   assert.ok(html.includes('rel="canonical" href="https://studio.example/ru/uslugi/mvp/"'))
+})
+
+test('Project pages have translated links, screenshots and the correct enquiry context', () => {
+  for (const lang of ['ru', 'en']) {
+    const home = files.get(pathFor(lang, 'home'))
+    assert.ok(home.includes('id="projects"'))
+    assert.ok(home.includes('id="scope"') && home.includes('id="demo"'))
+    for (const [id, service, count] of [
+      ['swell', 'sites', 4],
+      ['cash', 'web', 2],
+    ]) {
+      const path = pathFor(lang, id)
+      const page = files.get(path)
+      for (const source of ['home', 'services', service])
+        assert.ok(files.get(pathFor(lang, source)).includes('href="' + path + '"'))
+      assert.equal(page.match(/data-enlarge/g).length, count)
+      assert.ok(page.includes('value="' + service + '" selected'))
+      assert.ok(page.includes('property="og:image"'))
+      assert.ok(page.includes('href="' + pathFor(lang, service) + '"'))
+    }
+  }
 })

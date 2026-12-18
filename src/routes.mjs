@@ -2,6 +2,8 @@
 export const routes = {
   home: ['', ''],
   services: ['uslugi', 'services'],
+  cash: ['proekty/cash-flow', 'projects/cash-flow'],
+  swell: ['proekty/swell-and-soul', 'projects/swell-and-soul'],
   mvp: ['uslugi/mvp', 'services/mvp-development'],
   sites: ['uslugi/sayty', 'services/website-development'],
   web: ['uslugi/veb-servisy', 'services/web-app-development'],

@@ -92,7 +92,7 @@ try {
       await page.waitForTimeout(280)
       console.log('Local lab', width, await page.evaluate(() => window.stats))
     }
-    if (['home', 'mvp', 'platform', 'pricing', 'contact'].includes(id)) await audit()
+    if (['home', 'mvp', 'platform', 'pricing', 'contact', 'cash', 'swell'].includes(id)) await audit()
     for (const w of id === 'home'
       ? [320, 360, 375, 390, 430, 580, 590, 768, 801, 844, 940, 1024, 1051, 1160, 1280, 1440, 1920]
       : [320, 390, 801, 1440]) {
@@ -105,6 +105,42 @@ try {
   console.log('Pages, redirects, accessibility and breakpoints checked.', [...failures])
   const get = (s) => page.locator(s)
   const click = (s) => get(s).click()
+  for (const lang of ['ru', 'en']) {
+    await setWidth(lang === 'ru' ? 390 : 1366)
+    for (const [key, service, count] of [
+      ['cash', 'web', 2],
+      ['swell', 'sites', 4],
+    ]) {
+      const { path: projectPath } = pages.find((p) => p.lang === lang && p.id === key)
+      await visit('/' + lang + '/')
+      if (lang === 'ru') await click('.menu-btn')
+      await click('#menu a[href$="#projects"]')
+      await page.waitForURL('**/#projects')
+      await click('#projects a[href="' + projectPath + '"]')
+      await page.waitForURL(origin + projectPath)
+      const gallery = get('[data-enlarge]')
+      assert.equal(await gallery.count(), count)
+      for (const link of await gallery.all()) {
+        await link.focus()
+        await page.keyboard.press('Enter')
+        await page.waitForSelector('dialog[open] img')
+        const img = get('dialog img')
+        await img.evaluate((el) => el.decode())
+        assert.equal(await img.getAttribute('src'), await link.getAttribute('href'))
+        assert.ok(
+          await img.evaluate((el) => el.naturalWidth > 0 && el.getBoundingClientRect().width <= innerWidth),
+        )
+        await page.keyboard.press('Escape')
+        assert.ok(await link.evaluate((el) => document.activeElement === el))
+      }
+      await click('.work-hero [data-discuss]')
+      assert.equal(await get('[name=service]').inputValue(), service)
+      await click('header [data-lang]')
+      const alternate = pages.find((p) => p.lang !== lang && p.id === key)
+      await page.waitForURL(origin + alternate.path + '#project')
+      assert.equal(await get('[name=service]').inputValue(), service)
+    }
+  }
   await setWidth(390)
   await visit('/ru/')
   await get('.menu-btn').focus()

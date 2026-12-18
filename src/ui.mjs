@@ -1,4 +1,5 @@
 const paths = {
+  zoom: '<circle cx="10" cy="10" r="7"/><path d="m15.3 15.3 5.7 5.7M7 10h6m-3-3v6"/>',
   play: '<path fill="none" stroke-width="1.9" d="M6 4.9q0-2 1.8-.95l12 7.1q1.65.95 0 1.9l-12 7.1Q6 21.1 6 19.1Z"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6.8V12l3.1 2"/>',
   person: '<circle cx="12" cy="7.5" r="3.7"/><path d="M5 20v-1a7 5 0 0 1 14 0v1"/>',

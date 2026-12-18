@@ -358,3 +358,23 @@ async function setupForm() {
     $('#usePlan').onclick = describe
   }
 }
+
+const viewer = $('#screen-viewer')
+if (viewer && typeof viewer.showModal === 'function') {
+  for (const link of $$('[data-enlarge]')) {
+    link.setAttribute('aria-haspopup', 'dialog')
+    link.onclick = (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      const img = link.querySelector('img').cloneNode()
+      img.loading = 'eager'
+      viewer.querySelector('.viewer-image').replaceChildren(img)
+      viewer.querySelector('a').href = link.href
+      viewer.showModal()
+    }
+  }
+  viewer.querySelector('button').onclick = () => viewer.close()
+  viewer.onclick = (e) => {
+    if (e.target === viewer) viewer.close()
+  }
+}
