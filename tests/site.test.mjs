@@ -26,7 +26,7 @@ const sample = {
 }
 
 test('Pre-rendered site has distinct metadata, canonical language pairs, valid links and no public drafts', () => {
-  assert.equal(pages.length, 32)
+  assert.equal(pages.length, 34)
   const titles = new Set(),
     descriptions = new Set()
   const seen = new Set(['/ru/'])
@@ -66,10 +66,10 @@ test('Pre-rendered site has distinct metadata, canonical language pairs, valid l
     for (const [, href] of files.get(path).matchAll(/<a [^>]*href="(\/[^"#]+)"/g)) {
       if (typeof files.get(href) === 'string' && href.endsWith('/')) seen.add(href)
     }
-  assert.equal(seen.size, 32)
-  assert.equal(titles.size, 32)
-  assert.equal(descriptions.size, 32)
-  assert.equal(files.get('/sitemap.xml').match(/<loc>/g).length, 32)
+  assert.equal(seen.size, pages.length)
+  assert.equal(titles.size, pages.length)
+  assert.equal(descriptions.size, pages.length)
+  assert.equal(files.get('/sitemap.xml').match(/<loc>/g).length, pages.length)
   assert.ok(files.get('/robots.txt').includes('Sitemap: https://studio.example/sitemap.xml'))
   assert.ok(![...files.keys()].some((key) => /research|prompt|\.env|\.sqlite/.test(key)))
 })
@@ -199,5 +199,36 @@ test('Project pages have translated links, screenshots and the correct enquiry c
       assert.ok(page.includes('property="og:image"'))
       assert.ok(page.includes('href="' + pathFor(lang, service) + '"'))
     }
+  }
+})
+
+test('Business analysis, CRM and ERP are discoverable and stored as a separate enquiry type', () => {
+  const db = storage(cfg)
+  try {
+    for (const lang of ['ru', 'en']) {
+      const path = pathFor(lang, 'business')
+      for (const key of ['home', 'services', 'automation', 'web', 'pricing']) {
+        assert.ok(files.get(pathFor(lang, key)).includes('href="' + path + '"'), key)
+      }
+      const html = files.get(path)
+      assert.match(html, /<h1>[^<]*CRM[^<]*ERP/)
+      assert.match(html, /предметную область|industry rules/)
+      assert.match(html, /планирования ресурсов предприятия|enterprise resource planning/)
+      assert.ok(html.includes('value="business" selected'))
+      const result = accept(db, cfg, {
+        ...sample,
+        lang,
+        path,
+        task: 'Synthetic ' + lang,
+        service: 'business',
+        requestId: randomUUID(),
+      })
+      assert.equal(result.status, 201)
+      const stored = JSON.parse(db.prepare('SELECT payload FROM leads WHERE id=?').get(result.id).payload)
+      assert.equal(stored.service, 'business')
+      assert.equal(stored.path, path)
+    }
+  } finally {
+    db.close()
   }
 })

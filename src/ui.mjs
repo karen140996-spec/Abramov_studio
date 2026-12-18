@@ -69,6 +69,7 @@ export function proposal(t) {
     <div class="toggles">${toggle('payment', t('Добавить предоплату', 'Add prepayment'))}${toggle('branches', t('Несколько филиалов', 'Multiple locations'))}</div>
     <a class="text-link" href="#demo" data-play>${icon('play')}${t('Проверить в демо', 'Try in the demo')}</a>
     <div class="more-examples"><h3>${t('Другие примеры', 'More examples')}</h3>
+    <a href="${t('/ru/uslugi/crm-erp/', '/en/services/crm-erp-development/')}#example">${t('Оптовый заказ в CRM и ERP', 'A wholesale order across CRM and ERP')}</a>
     <a href="${t('/ru/uslugi/avtomatizatsiya/', '/en/services/workflow-automation/')}#example">${t('Согласование закупки', 'Purchase approvals')}</a>
     <a href="${t('/ru/uslugi/dorabotka/', '/en/services/software-modernization/')}#example">${t('Ошибка при оформлении заказа', 'A checkout failure')}</a></div></div>
     <div class="spec">
@@ -83,6 +84,27 @@ export function proposal(t) {
     </div>
   </section>`
 }
+export function orderExample(t, order) {
+  const { sales, entry, warehouse, reply, scenarios: choices } = order
+  const stage = (system, title, text) =>
+    `<div class="order-stage"><dt><span>${system}</span>${title}</dt><dd>${text}</dd></div>`
+  const alternatives = (index) => choices.map((row) => `<span>${row[index]}</span>`).join('')
+  return `<section id="example" class="order-example" aria-labelledby="flow-title">
+    <p class="caption">${icon('code')}${t('Демо · пример задачи', 'Demo · sample project')}</p>
+    <h2 id="flow-title">${order.title}</h2>
+    <p>${order.situation}</p>
+    <fieldset>
+      <legend class="sr">${t('Наличие товара на складе', 'Stock availability')}</legend>
+      ${choices.map(([label], i) => `<label><input type="radio" name="stock" value="${i ? 'short' : 'full'}" ${i ? '' : 'checked'}><span>${label}</span></label>`).join('')}
+    </fieldset>
+    <dl aria-live="polite" aria-atomic="true">
+      ${stage('CRM', sales, entry)}
+      ${stage('ERP', warehouse, alternatives(1))}
+      ${stage('CRM', reply, alternatives(2))}
+    </dl>
+  </section>`
+}
+
 export function projectForm(t, config, lang, labels, service) {
   const { test, channels, methods, about, consent, policy } = config
   const channelText = { email: 'Email', phone: t('Телефон', 'Phone'), telegram: 'Telegram' }
@@ -104,7 +126,7 @@ export function projectForm(t, config, lang, labels, service) {
       .join('')}
     ${test ? `<p class="notice">${t('Тестовый режим. Используйте вымышленные данные. Заявка останется в памяти локального сервера.', 'Test mode. Use fictional details. The request stays in local server memory.')}</p>` : ''}</div>
     <form id="inquiry" method="post" action="/api/leads" novalidate>
-      <label>${t('Задача', 'Project description')}<textarea name="task" required rows="4" maxlength="5000" placeholder="${t('Например, нужен кабинет, где клиенты видят статус заказа. Сейчас они звонят менеджеру.', 'We need a portal where customers can check their order status. Right now they call our sales team.')}"></textarea></label>
+      <label>${t('Задача', 'Project description')}<textarea name="task" required rows="4" maxlength="5000" placeholder="${service === 'business' ? t('Например, менеджер вручную сверяет заказы со складом. Хотим видеть остатки и дату отгрузки в CRM.', 'Our sales team checks stock by calling the warehouse. We want to see availability and shipping dates in our CRM.') : t('Например, нужен кабинет, где клиенты видят статус заказа. Сейчас они звонят менеджеру.', 'We need a portal where customers can check their order status. Right now they call our sales team.')}"></textarea></label>
       <button type="button" data-clear hidden>${t('Убрать план', 'Remove plan')}</button>
       ${methods.length > 1 ? `<label>${t('Способ связи', 'Contact method')}<select name="method">${options(methods, channelText, 'email')}</select></label>` : '<input type="hidden" name="method" value="email">'}
       <label><span id="contact-label">Email</span><input name="contact" required maxlength="254" type="email" autocomplete="email" placeholder="name@example.com"></label>

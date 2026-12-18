@@ -2,7 +2,7 @@ import { projectList, workSection, projectPage } from './projects.mjs'
 import { serviceCopy } from './services.mjs'
 import { articles } from './guides.mjs'
 import { pathFor, services, guides } from './routes.mjs'
-import { esc, icon, demo, proposal, projectForm } from './ui.mjs'
+import { esc, icon, demo, proposal, projectForm, orderExample } from './ui.mjs'
 
 export function render(config, lang, id) {
   const t = (ru, en) => (lang === 'ru' ? ru : en)
@@ -15,7 +15,8 @@ export function render(config, lang, id) {
     sites: t('Сайты и интернет-магазины', 'Websites and ecommerce'),
     web: t('Веб-сервисы', 'Web applications'),
     mobile: t('Мобильные приложения', 'Mobile apps'),
-    automation: t('Автоматизация', 'Workflow automation'),
+    business: t('Бизнес-анализ, CRM и ERP', 'Business analysis, CRM and ERP'),
+    automation: t('Автоматизация процессов', 'Workflow automation'),
     audit: t('Доработка и аудит', 'Software modernisation'),
     other: t('Другая задача', 'Something else'),
   }
@@ -58,8 +59,8 @@ export function render(config, lang, id) {
         'We help companies and independent founders launch new products and improve existing ones. Bring an idea, a detailed brief or a codebase.',
       ),
       services: t(
-        'Выберите, что хотите запустить, автоматизировать или изменить. Если задача на стыке направлений, опишите желаемый результат.',
-        'Explore ways to launch, automate or improve a product. If the work spans several areas, tell us what you want to achieve.',
+        'Запускаем сайты и приложения, развиваем действующие продукты. Для компаний анализируем бизнес-процессы, разрабатываем CRM и ERP и интегрируем их с другими системами.',
+        'We build websites and apps and improve existing products. For businesses, we analyse workflows, develop CRM and ERP systems and connect them to the tools teams already use.',
       ),
       pricing: t(
         'На примере онлайн-записи разберём, как одна функция меняет объём разработки и что нужно знать до оценки.',
@@ -150,10 +151,10 @@ export function render(config, lang, id) {
         'network',
         t('Автоматизировать', 'Automate a workflow'),
         t(
-          'Собрать заявки в одном месте, убрать ручной перенос данных и связать системы.',
-          'Route requests, connect tools and cut out repeated data entry.',
+          'Разобрать бизнес-процессы и связать продажи, закупки и склад с помощью CRM и ERP.',
+          'Map business processes and connect sales, purchasing and inventory with CRM and ERP software.',
         ),
-        ['automation', 'web'],
+        ['business', 'automation', 'web'],
       ],
       [
         'tool',
@@ -214,7 +215,8 @@ export function render(config, lang, id) {
     `<table>${matrix.map((row, i) => `<tr>${row.map((cell) => (i ? `<td>${cell}</td>` : `<th scope="col">${cell}</th>`)).join('')}</tr>`).join('')}</table>`
   function home() {
     return `<section class="hero"><div class="pitch"><h1>${t('<span>Разрабатываем</span> <span>сайты, приложения</span> <span>и сложные IT-системы</span>', 'Custom websites, apps and business software')}</h1>
-      <p>${description}</p><div class="actions">${button()}<a href="#demo" data-play class="btn pale">${icon('play')}${t('Попробовать демо', 'Try the demo')}</a></div></div>${demo(t)}</section>
+      <p>${description}</p><div class="actions">${button()}<a href="#demo" data-play class="btn pale">${icon('play')}${t('Попробовать демо', 'Try the demo')}</a></div>
+      <a href="${path('business')}" data-task="business" class="text-link business-link">${icon('network')}${t('B2B · Анализ процессов, CRM и ERP', 'B2B · Business analysis, CRM and ERP')}</a></div>${demo(t)}</section>
       ${groups()}${workSection(projects, path, t)}${proposal(t)}${caseContent}${process()}${guidesList()}`
   }
   function detail(s) {
@@ -223,13 +225,20 @@ export function render(config, lang, id) {
       ? `<a class="text-link" href="${path(relatedProject[0])}">${icon('layers')}${esc(relatedProject[1].name)} · ${relatedProject[1].type}</a>`
       : ''
     return (
-      intro(button(variant ? s.alt[1] : s.action)) +
+      (s.order
+        ? `<div class="business-hero">${intro(button(s.action))}${orderExample(t, s.order)}</div>`
+        : intro(button(variant ? s.alt[1] : s.action))) +
       pair(
         t('С чем можно прийти', 'What we can help with'),
         `<ul>${s.tasks.map((x) => '<li>' + x + '</li>').join('')}</ul>`,
       ) +
-      `<section id="example" class="section split"><div><p class="caption">${icon('code')}${t('Демо · пример задачи', 'Demo · sample project')}</p><h2>${s.example}</h2></div><div>${s.steps.map((x) => '<p>' + x + '</p>').join('')}
-      ${projectLink}${['mobile', 'mvp'].includes(id) ? `<a class="text-link" href="${path('home')}#demo">${icon('play')}${t('Попробовать запись', 'Try the booking flow')}</a>` : ''}</div></section>` +
+      (s.stages
+        ? pair(
+            t('От анализа до внедрения', 'From discovery to rollout'),
+            `<div class="timeline">${s.stages.map(([heading, body]) => `<div><h3>${heading}</h3><p>${body}</p></div>`).join('')}</div>`,
+          )
+        : `<section id="example" class="section split"><div><p class="caption">${icon('code')}${t('Демо · пример задачи', 'Demo · sample project')}</p><h2>${s.example}</h2></div><div>${s.steps.map((x) => '<p>' + x + '</p>').join('')}
+      ${projectLink}${['mobile', 'mvp'].includes(id) ? `<a class="text-link" href="${path('home')}#demo">${icon('play')}${t('Попробовать запись', 'Try the booking flow')}</a>` : ''}</div></section>`) +
       pair(
         t('Состав работ', 'Scope of work'),
         `<p>${s.work}</p><h3>${t('С вашей стороны', 'Your input')}</h3><p>${s.owner}</p><h3>${t('Что влияет на стоимость и сроки', 'Budget and timing')}</h3><p>${s.cost}</p><a class="text-link" href="${path('pricing')}">${t('Как оценить проект', 'How to estimate a project')}</a>`,
@@ -276,7 +285,7 @@ export function render(config, lang, id) {
       ) +
       pair(
         t('Что подготовить', 'What to bring'),
-        `<p>${t('Назовите цель, пользователей, обязательные функции и ограничения. Чтобы сузить оценку, пригодятся примеры данных без личной информации и описание существующих систем. Если пока есть только цель, начните с неё.', 'Describe the goal, audience, essentials and constraints. Anonymised sample records and notes on existing tools can narrow the estimate. A goal alone is enough to start.')}</p>${rows(['brief', 'services'])}`,
+        `<p>${t('Назовите цель, пользователей, обязательные функции и ограничения. Чтобы сузить оценку, пригодятся примеры данных без личной информации и описание существующих систем. Если пока есть только цель, начните с неё.', 'Describe the goal, audience, essentials and constraints. Anonymised sample records and notes on existing tools can narrow the estimate. A goal alone is enough to start.')}</p>${rows(['brief', 'business', 'services'])}`,
       )
     )
   }

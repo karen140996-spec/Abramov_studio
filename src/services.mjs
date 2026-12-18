@@ -93,7 +93,7 @@ export const serviceCopy = {
           'Назовите ожидаемые пики активности. Проверим их на тестовых данных и зафиксируем, при какой нагрузке нужен пересмотр архитектуры.',
         ],
       ],
-      related: ['platform', 'automation', 'mobile'],
+      related: ['platform', 'business', 'automation', 'mobile'],
     },
     mobile: {
       title: 'Разработка мобильных приложений для iOS и Android',
@@ -126,6 +126,79 @@ export const serviceCopy = {
       ],
       related: ['platform', 'mvp', 'web'],
     },
+    business: {
+      title: 'Бизнес-анализ и разработка CRM и ERP',
+      lead: 'Изучим вашу предметную область и бизнес-процессы. Выясним, где теряются заявки и почему задерживаются заказы. Разработаем и внедрим систему, которая автоматизирует работу отделов по вашим правилам.',
+      action: 'Обсудить автоматизацию',
+      tasks: [
+        'Понять, какие операции стоит автоматизировать в первую очередь и что для этого нужно.',
+        'Собрать историю клиентов, договорённости и этапы сделок в системе управления отношениями с клиентами (CRM).',
+        'Связать закупки, склад, производство и отгрузку в системе планирования ресурсов предприятия (ERP).',
+        'Наладить обмен данными между действующими системами, чтобы отделы не вводили один заказ несколько раз.',
+      ],
+      stages: [
+        [
+          'Изучаем предметную область',
+          'Поговорим с сотрудниками и проследим путь реального заказа по документам и системам. Зафиксируем термины, роли, правила и исключения, с которыми сталкиваются разные отделы.',
+        ],
+        [
+          'Анализируем процессы',
+          'На схеме покажем, кто принимает решения, где возникают задержки и какие данные вводятся повторно. Вместе выберем процесс для первого запуска и показатель, по которому оценим изменения.',
+        ],
+        [
+          'Проектируем решение',
+          'Опишем, как будет устроена работа после автоматизации. Подготовим требования, прототип ключевых экранов и план интеграций. Вы сможете согласовать объём первой версии до начала разработки.',
+        ],
+        [
+          'Внедряем поэтапно',
+          'Реализуем необходимые функции, перенесём данные и проверим решение с сотрудниками одного подразделения. По итогам пилота решим, что скорректировать перед подключением других отделов.',
+        ],
+      ],
+      order: {
+        title: 'Как проходит оптовый заказ',
+        situation:
+          'Клиент заказал 12 коробок. Менеджеру нужно назвать дату отгрузки. Посмотрите, как ответ зависит от остатков на складе.',
+        scenarios: [
+          [
+            'Всё в наличии',
+            'На складе есть все 12 коробок. Система резервирует их и передаёт задание на сборку.',
+            'Менеджер видит подтверждённую дату отгрузки и сообщает её клиенту.',
+          ],
+          [
+            'Товара не хватает',
+            'Система резервирует 8 коробок со склада и создаёт заявку на закупку недостающих 4 коробок.',
+            'Менеджер видит дефицит и может согласовать с клиентом частичную поставку или дождаться даты пополнения.',
+          ],
+        ],
+        sales: 'Продажи',
+        entry: 'Менеджер создаёт заказ на 12 коробок. Данные о товарах и количестве поступают на склад.',
+        warehouse: 'Склад и закупки',
+        reply: 'Ответ клиенту',
+      },
+      work: 'Согласуем роли и права доступа, разработаем рабочие экраны, настроим автоматические действия и обмен данными. Подготовим сценарии приёмки и инструкции для сотрудников.',
+      owner:
+        'Понадобится человек, который знает процесс и может согласовать изменения. Для начала достаточно описать один случай, когда работа остановилась или сотрудникам пришлось повторять действия.',
+      cost: 'На оценку влияют число подразделений, различия в правилах работы, состояние справочников, объём переноса данных и возможности существующих систем.',
+      faq: [
+        [
+          'Как понять, нужна CRM или ERP?',
+          'Если менеджеры теряют договорённости и следующие шаги по сделке, начнём с CRM. Если трудно понять, хватит ли материалов для выполнения заказа, разберём планирование и учёт в ERP. Когда проблема возникает на стыке отделов, проверим обмен данными между системами.',
+        ],
+        [
+          'Можно начать без технического задания?',
+          'Да. На встрече разберём один процесс. По итогам анализа у вас будут схема текущей работы, требования к изменениям и приоритеты для первого этапа.',
+        ],
+        [
+          'Что делать, если у нас уже есть корпоративная система?',
+          'Проверим, что можно настроить в ней, где нужна доработка, а где достаточно связать её с другим сервисом. Сравним варианты по объёму работ и рискам перехода.',
+        ],
+        [
+          'Как проверить эффект автоматизации?',
+          'Для оптовых заказов можно сравнить время от получения заявки до подтверждения даты отгрузки и долю заказов, требующих ручного исправления. До пилота зафиксируем исходные значения, после него сравним заказы одного типа.',
+        ],
+      ],
+      related: ['automation', 'web', 'audit'],
+    },
     automation: {
       title: 'Автоматизация бизнес-процессов и интеграции',
       lead: 'Перенесём один процесс из переписки в систему, где у каждой заявки есть статус, срок и ответственный.',
@@ -141,7 +214,7 @@ export const serviceCopy = {
         'Руководитель вернул бы заявку с причиной или согласовал её. При превышении лимита потребовалось бы решение финансового директора. Автор не мог бы одобрить свою закупку.',
         'В учётную систему попадала бы только утверждённая заявка. Для приёмки отправили бы её повторно и проверили одну запись, историю решений и доступ каждого участника.',
       ],
-      work: 'Разберём обычный путь и исключения, настроим роли и обмен с системой управления клиентами (CRM). Бот сможет присылать напоминания. Искусственный интеллект может предложить категорию по тексту счёта, а спорное решение останется за человеком.',
+      work: 'Изучим, как сотрудники обрабатывают заявки и что делают в спорных случаях. Настроим права доступа и обмен данными с системой управления клиентами (CRM) или планирования ресурсов предприятия (ERP). Бот сможет присылать напоминания. Искусственный интеллект может предложить категорию по тексту счёта, а спорное решение останется за человеком.',
       owner:
         'Владелец процесса утверждает лимиты, ответственных, доступ к данным и порядок ручной обработки при недоступности внешней системы.',
       cost: 'Оценка зависит от числа маршрутов, качества справочников и наличия поддерживаемого способа обмена данными. Отдельная работа — разобрать дубли перед переносом.',
@@ -155,7 +228,7 @@ export const serviceCopy = {
           'Сначала проверим, можно ли добавить недостающий шаг в текущую систему и связать её с остальными.',
         ],
       ],
-      related: ['brief', 'web', 'audit'],
+      related: ['business', 'web', 'audit'],
     },
     audit: {
       title: 'Аудит и доработка действующего продукта',
@@ -278,7 +351,7 @@ export const serviceCopy = {
           'Estimate peak activity and test with synthetic traffic. Agree on the point at which to revisit the design.',
         ],
       ],
-      related: ['platform', 'automation', 'mobile'],
+      related: ['platform', 'business', 'automation', 'mobile'],
     },
     mobile: {
       title: 'Mobile app development for iOS and Android',
@@ -307,6 +380,80 @@ export const serviceCopy = {
       ],
       related: ['platform', 'mvp', 'web'],
     },
+    business: {
+      title: 'Business analysis and CRM/ERP development',
+      lead: 'We study how your business works, from industry rules to everyday tasks. We trace missed enquiries, duplicate entries and delayed orders, then build and roll out software that fits your operations.',
+      action: 'Discuss workflow automation',
+      tasks: [
+        'Decide which processes to automate first and what each change will require.',
+        'Keep customer history, commitments and deal stages together in a customer relationship management (CRM) system.',
+        'Coordinate procurement, inventory, production and shipping with enterprise resource planning (ERP) software.',
+        'Connect existing systems so each team can work from the same order without retyping it.',
+      ],
+      stages: [
+        [
+          'Understand your business',
+          'We interview the people doing the work and follow an actual order through documents and systems. We record the terms, responsibilities, business rules and exceptions each team relies on.',
+        ],
+        [
+          'Map the current process',
+          'We identify who makes each decision, where work stalls and which fields people enter twice. Together we pick a first workflow and agree on how to measure the change.',
+        ],
+        [
+          'Design the new workflow',
+          'You get a map of the proposed process, requirements, a prototype of the key screens and an integration plan. You can review the scope before development starts.',
+        ],
+        [
+          'Roll out in stages',
+          'We build the first release, migrate records and run a pilot with one department. Feedback from the pilot guides changes before other teams join.',
+        ],
+      ],
+      order: {
+        title: 'A wholesale order from sales to shipping',
+        situation:
+          'A customer orders 12 boxes and needs a shipping date. Change the stock level to see how the sales team’s next step changes.',
+        scenarios: [
+          [
+            'In stock',
+            'All 12 boxes are available. The system reserves them and sends a picking request to the warehouse.',
+            'The sales rep sees the confirmed shipping date and shares it with the customer.',
+          ],
+          [
+            'Short on stock',
+            'Only 8 boxes are available. The system reserves them and raises a purchase request for the remaining 4.',
+            'The rep can offer a partial shipment or wait for a restock date before making a commitment.',
+          ],
+        ],
+        sales: 'Sales',
+        entry:
+          'A sales rep enters an order for 12 boxes. The warehouse receives the items and quantities automatically.',
+        warehouse: 'Inventory and purchasing',
+        reply: 'Customer update',
+      },
+      work: 'We define access by role, build staff interfaces, automate recurring actions and connect systems. We also prepare acceptance tests and instructions for the people using the software.',
+      owner:
+        'Choose a process owner who can explain current practices and approve changes. Start with one example of a delay or a task that employees have to repeat.',
+      cost: 'The estimate depends on the teams involved, differences in their rules, data quality and volume, and the integration options available in existing systems.',
+      faq: [
+        [
+          'Do we need a CRM or an ERP system?',
+          'If sales reps lose track of promises or follow-ups, start with CRM. If the team struggles to check material availability, look at ERP planning and inventory. If the issue arises between teams, check how the systems exchange information.',
+        ],
+        [
+          'Can we start without a specification?',
+          'Yes. We can start by walking through a single process. The analysis will give you a process map, requirements and priorities for the first release.',
+        ],
+        [
+          'What if we already have business software?',
+          'We check which needs can be met through configuration, which require custom features and which call for an integration. We compare the work and transition risks for each option.',
+        ],
+        [
+          'How would we measure the impact?',
+          'For wholesale orders, we could track the time from enquiry to a confirmed shipping date and the share of orders requiring manual corrections. We would establish a baseline before the pilot and compare equivalent orders afterwards.',
+        ],
+      ],
+      related: ['automation', 'web', 'audit'],
+    },
     automation: {
       title: 'Custom workflow automation and integrations',
       lead: 'Move a process out of inboxes. Give every request a clear owner, deadline and status.',
@@ -322,7 +469,7 @@ export const serviceCopy = {
         'The manager could return the request with a reason or approve it. Above a threshold the finance director would also review it. Authors could never approve their own requests.',
         'Only approved requests would reach accounting. We’d replay a submission and verify one entry, the decision trail and permissions for each role.',
       ],
-      work: 'Map the common path and exceptions, define permissions and connect customer relationship management (CRM) tools. A bot could send reminders. An AI model could suggest an invoice category and leave ambiguous decisions to a reviewer.',
+      work: 'Map the common path and exceptions, define permissions and connect your customer relationship management (CRM) or enterprise resource planning (ERP) software. A bot could send reminders. An AI model could suggest an invoice category and leave ambiguous decisions to a reviewer.',
       owner: 'Approve spending thresholds, delegates, data access and a manual route for outages.',
       cost: 'Routing rules, duplicate records and the availability of supported integration methods affect delivery. Data cleanup needs its own estimate.',
       faq: [
@@ -335,7 +482,7 @@ export const serviceCopy = {
           'First we’d check whether your current tools can handle the missing step through an integration.',
         ],
       ],
-      related: ['brief', 'web', 'audit'],
+      related: ['business', 'web', 'audit'],
     },
     audit: {
       title: 'Software audits and modernisation',

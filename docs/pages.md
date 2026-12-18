@@ -12,6 +12,7 @@
 | `/ru/uslugi/sayty/` | `/en/services/website-development/` | Как создать сайт или интернет-магазин от страницы до покупки |
 | `/ru/uslugi/veb-servisy/` | `/en/services/web-app-development/` | Как разработать личный кабинет, SaaS или площадку с разными ролями |
 | `/ru/uslugi/mobilnye-prilozheniya/` | `/en/services/mobile-app-development/` | Как запустить приложение для клиентов на iOS и Android |
+| `/ru/uslugi/crm-erp/` | `/en/services/crm-erp-development/` | Как изучить предметную область и процессы компании, выбрать задачи для автоматизации, разработать и внедрить CRM или ERP |
 | `/ru/uslugi/avtomatizatsiya/` | `/en/services/workflow-automation/` | Как автоматизировать согласования и связать учётные системы |
 | `/ru/uslugi/dorabotka/` | `/en/services/software-modernization/` | Как передать проект, исправить сбой или обновить систему по частям |
 | `/ru/stoimost/` | `/en/pricing/` | От чего зависит оценка разработки и регулярные расходы |

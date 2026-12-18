@@ -160,6 +160,7 @@ for (const btn of $$('[data-copy]')) {
     }, 2400)
   }
 }
+$('.order-example')?.addEventListener('change', () => track('demo_start', 'business'), { once: true })
 const form = $('#inquiry')
 if (form) setupForm()
 async function setupForm() {
@@ -325,6 +326,8 @@ async function setupForm() {
     view.open = handover.show
     requestId = handover.id
     $('#context').hidden = handover.hidden
+    if (handover.shortStock && page.page === 'business')
+      $('.order-example input[value="short"]').checked = true
   }
   for (const link of $$('[data-lang]')) {
     link.onclick = (e) => {
@@ -343,6 +346,7 @@ async function setupForm() {
         show: view.open,
         id: requestId,
         hidden: $('#context').hidden,
+        shortStock: $('.order-example input[value="short"]')?.checked,
         demo: demo?.save(),
         auto: usingPlan && fields.task.value === planText(),
       })
