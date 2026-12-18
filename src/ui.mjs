@@ -27,14 +27,14 @@ export const esc = (s) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;')
-export function demo(t) {
-  return `<div class="workbench" id="demo">
+function bookingDemo(t) {
+  return `<div class="workbench" id="booking">
     <div class="draft">
       <div class="caption">${icon('code')} ${t('Демо · пример задачи', 'Demo · sample project')}</div>
       <div class="frame">
         <i></i><i></i><i></i><i></i>
         <div class="lesson">
-          <img src="/tennis.webp" width="1080" height="360" alt="${t('Мяч и ракетка на грунтовом корте', 'Racket and ball on a clay court')}" fetchpriority="high">
+          <img src="/tennis.webp" width="1080" height="360" alt="${t('Мяч и ракетка на грунтовом корте', 'Racket and ball on a clay court')}" loading="lazy">
           <div class="booking">
             <div id="choices">
               <label class="lesson-name"><span class="sr">${t('Занятие', 'Lesson')}</span><select id="lesson">
@@ -51,8 +51,7 @@ export function demo(t) {
         </div>
         <div class="pointer" aria-hidden="true"><svg width="38" height="42" viewBox="0 0 38 42"><path d="M3 2 34 25 18 26 9.5 39Z" fill="currentColor" stroke="white" stroke-width="2.4" stroke-linejoin="round"/></svg><span>${t('Вы', 'You')}</span></div>
       </div>
-      <div class="widget-options">${toggle('payment', t('Добавить предоплату', 'Add prepayment'))}
-      <a href="#scope">${t('Состав работ', 'View scope')}</a></div>
+
     </div>
     <noscript><p>${t('Клиент выбирает время, система проверяет место и подтверждает запись. Для интерактивного примера включите JavaScript.', 'The client picks a time. Availability is checked before booking. Enable JavaScript to interact.')}</p></noscript>
   </div>`
@@ -63,15 +62,11 @@ function toggle(id, label) {
 
 export function proposal(t) {
   return `<section id="scope" class="split section">
-    <div><p class="caption">${icon('code')}${t('Демо · пример задачи', 'Demo · sample project')}</p>
+    <div class="booking-column">
     <h2>${t('Как меняется объём разработки', 'What changes the scope?')}</h2>
     <p>${t('Добавьте функции к записи на тренировку. План обновится сразу, а новые сценарии можно проверить в демо.', 'Add features to the booking flow. See the plan change and try each new scenario in the demo.')}</p>
     <div class="toggles">${toggle('payment', t('Добавить предоплату', 'Add prepayment'))}${toggle('branches', t('Несколько филиалов', 'Multiple locations'))}</div>
-    <a class="text-link" href="#demo" data-play>${icon('play')}${t('Проверить в демо', 'Try in the demo')}</a>
-    <div class="more-examples"><h3>${t('Другие примеры', 'More examples')}</h3>
-    <a href="${t('/ru/uslugi/crm-erp/', '/en/services/crm-erp-development/')}#example">${t('Оптовый заказ в CRM и ERP', 'A wholesale order across CRM and ERP')}</a>
-    <a href="${t('/ru/uslugi/avtomatizatsiya/', '/en/services/workflow-automation/')}#example">${t('Согласование закупки', 'Purchase approvals')}</a>
-    <a href="${t('/ru/uslugi/dorabotka/', '/en/services/software-modernization/')}#example">${t('Ошибка при оформлении заказа', 'A checkout failure')}</a></div></div>
+    ${bookingDemo(t)}</div>
     <div class="spec">
       <div id="plan" aria-live="polite">
         <h3>${t('Что войдёт в первую версию', 'First release')}</h3><p id="include">${t('Расписание, проверка свободных мест, создание и подтверждение записи.', 'Timetable, availability checks, reservation and confirmation.')}</p>
@@ -81,30 +76,13 @@ export function proposal(t) {
       </div>
       <div class="actions"><button type="button" class="btn pale" data-copy="plan">${icon('copy')}${t('Скопировать план', 'Copy plan')}</button>
       <a href="#project" class="btn" id="usePlan">${t('Обсудить похожий проект', 'Discuss a similar project')}</a></div>
+    <div class="more-examples"><h3>${t('Другие примеры', 'More examples')}</h3>
+    <a href="#demo" data-launch-order>${t('Оптовый заказ в CRM и ERP', 'A wholesale order across CRM and ERP')}</a>
+    <a href="${t('/ru/uslugi/avtomatizatsiya/', '/en/services/workflow-automation/')}#example">${t('Согласование закупки', 'Purchase approvals')}</a>
+    <a href="${t('/ru/uslugi/dorabotka/', '/en/services/software-modernization/')}#example">${t('Ошибка при оформлении заказа', 'A checkout failure')}</a></div>
     </div>
   </section>`
 }
-export function orderExample(t, order) {
-  const { sales, entry, warehouse, reply, scenarios: choices } = order
-  const stage = (system, title, text) =>
-    `<div class="order-stage"><dt><span>${system}</span>${title}</dt><dd>${text}</dd></div>`
-  const alternatives = (index) => choices.map((row) => `<span>${row[index]}</span>`).join('')
-  return `<section id="example" class="order-example" aria-labelledby="flow-title">
-    <p class="caption">${icon('code')}${t('Демо · пример задачи', 'Demo · sample project')}</p>
-    <h2 id="flow-title">${order.title}</h2>
-    <p>${order.situation}</p>
-    <fieldset>
-      <legend class="sr">${t('Наличие товара на складе', 'Stock availability')}</legend>
-      ${choices.map(([label], i) => `<label><input type="radio" name="stock" value="${i ? 'short' : 'full'}" ${i ? '' : 'checked'}><span>${label}</span></label>`).join('')}
-    </fieldset>
-    <dl aria-live="polite" aria-atomic="true">
-      ${stage('CRM', sales, entry)}
-      ${stage('ERP', warehouse, alternatives(1))}
-      ${stage('CRM', reply, alternatives(2))}
-    </dl>
-  </section>`
-}
-
 export function projectForm(t, config, lang, labels, service) {
   const { test, channels, methods, about, consent, policy } = config
   const channelText = { email: 'Email', phone: t('Телефон', 'Phone'), telegram: 'Telegram' }

@@ -2,7 +2,8 @@ import { projectList, workSection, projectPage } from './projects.mjs'
 import { serviceCopy } from './services.mjs'
 import { articles } from './guides.mjs'
 import { pathFor, services, guides } from './routes.mjs'
-import { esc, icon, demo, proposal, projectForm, orderExample } from './ui.mjs'
+import { logistics } from './logistics.mjs'
+import { esc, icon, proposal, projectForm } from './ui.mjs'
 
 export function render(config, lang, id) {
   const t = (ru, en) => (lang === 'ru' ? ru : en)
@@ -215,8 +216,8 @@ export function render(config, lang, id) {
     `<table>${matrix.map((row, i) => `<tr>${row.map((cell) => (i ? `<td>${cell}</td>` : `<th scope="col">${cell}</th>`)).join('')}</tr>`).join('')}</table>`
   function home() {
     return `<section class="hero"><div class="pitch"><h1>${t('<span>Разрабатываем</span> <span>сайты, приложения</span> <span>и сложные IT-системы</span>', 'Custom websites, apps and business software')}</h1>
-      <p>${description}</p><div class="actions">${button()}<a href="#demo" data-play class="btn pale">${icon('play')}${t('Попробовать демо', 'Try the demo')}</a></div>
-      <a href="${path('business')}" data-task="business" class="text-link business-link">${icon('network')}${t('B2B · Анализ процессов, CRM и ERP', 'B2B · Business analysis, CRM and ERP')}</a></div>${demo(t)}</section>
+      <p>${description}</p><div class="actions">${button()}<a href="#demo" data-launch-order aria-haspopup="dialog" class="btn pale">${icon('play')}${t('Попробовать демо', 'Try the demo')}</a></div>
+      <a href="${path('business')}" data-task="business" class="text-link business-link">${icon('network')}${t('B2B · Анализ процессов, CRM и ERP', 'B2B · Business analysis, CRM and ERP')}</a></div>${logistics(t)}</section>
       ${groups()}${workSection(projects, path, t)}${proposal(t)}${caseContent}${process()}${guidesList()}`
   }
   function detail(s) {
@@ -225,8 +226,8 @@ export function render(config, lang, id) {
       ? `<a class="text-link" href="${path(relatedProject[0])}">${icon('layers')}${esc(relatedProject[1].name)} · ${relatedProject[1].type}</a>`
       : ''
     return (
-      (s.order
-        ? `<div class="business-hero">${intro(button(s.action))}${orderExample(t, s.order)}</div>`
+      (s.stages
+        ? `<div class="business-hero">${intro(button(s.action))}${logistics(t, 'example')}</div>`
         : intro(button(variant ? s.alt[1] : s.action))) +
       pair(
         t('С чем можно прийти', 'What we can help with'),
@@ -238,7 +239,7 @@ export function render(config, lang, id) {
             `<div class="timeline">${s.stages.map(([heading, body]) => `<div><h3>${heading}</h3><p>${body}</p></div>`).join('')}</div>`,
           )
         : `<section id="example" class="section split"><div><p class="caption">${icon('code')}${t('Демо · пример задачи', 'Demo · sample project')}</p><h2>${s.example}</h2></div><div>${s.steps.map((x) => '<p>' + x + '</p>').join('')}
-      ${projectLink}${['mobile', 'mvp'].includes(id) ? `<a class="text-link" href="${path('home')}#demo">${icon('play')}${t('Попробовать запись', 'Try the booking flow')}</a>` : ''}</div></section>`) +
+      ${projectLink}${['mobile', 'mvp'].includes(id) ? `<a class="text-link" href="${path('home')}#booking">${icon('play')}${t('Попробовать запись', 'Try the booking flow')}</a>` : ''}</div></section>`) +
       pair(
         t('Состав работ', 'Scope of work'),
         `<p>${s.work}</p><h3>${t('С вашей стороны', 'Your input')}</h3><p>${s.owner}</p><h3>${t('Что влияет на стоимость и сроки', 'Budget and timing')}</h3><p>${s.cost}</p><a class="text-link" href="${path('pricing')}">${t('Как оценить проект', 'How to estimate a project')}</a>`,
@@ -358,7 +359,7 @@ ${project ? `<meta property="og:image" content="${config.origin + project.screen
 <meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="${guide ? 'article' : 'website'}"><meta property="og:locale" content="${t('ru_RU', 'en_US')}">
 <link rel="icon" href="/mark.svg"><link rel="preload" href="/${t('cyrillic', 'latin')}.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css"><noscript><link rel="stylesheet" href="/noscript.css"></noscript><script type="application/ld+json">${json({ '@context': 'https://schema.org', '@graph': schema })}</script>
+<link rel="stylesheet" href="/style.css">${id === 'home' || id === 'business' ? '<link rel="stylesheet" href="/supply.css">' : ''}<noscript><link rel="stylesheet" href="/noscript.css"></noscript><script type="application/ld+json">${json({ '@context': 'https://schema.org', '@graph': schema })}</script>
 <script type="module" src="/app.js"></script></head>
 <body data-page="${id}" data-variant="${id === 'mvp' ? config.variant : ''}" data-test="${config.test}" ${analytics ? `data-analytics="available"` : ''}>
 ${header}

@@ -150,7 +150,7 @@ for (const btn of $$('[data-copy]')) {
       node.remove()
       btn.focus()
     }
-    if (success && btn.dataset.copy === 'plan') track('copy_plan')
+    if (success && ['plan', 'order-plan'].includes(btn.dataset.copy)) track('copy_plan')
     btn.textContent = success
       ? t('Скопировано', 'Copied')
       : t('Скопируйте текст вручную', 'Select and copy the text')
@@ -160,7 +160,7 @@ for (const btn of $$('[data-copy]')) {
     }, 2400)
   }
 }
-$('.order-example')?.addEventListener('change', () => track('demo_start', 'business'), { once: true })
+
 const form = $('#inquiry')
 if (form) setupForm()
 async function setupForm() {
@@ -184,7 +184,7 @@ async function setupForm() {
     started = false,
     pending = false,
     requestId = crypto.randomUUID()
-  let demo
+  let demo, order
   function populateMethod() {
     const method = fields.method.value
     const options = {
@@ -207,12 +207,16 @@ async function setupForm() {
     $('#context').hidden = original === 'other'
     requestId = crypto.randomUUID()
   }
-  const planText = () => t('Онлайн-запись на занятие', 'Online lesson booking') + '\n\n' + textFrom('plan')
-  function describe() {
-    fields.task.value = planText()
+  const planText = (type) =>
+    type === 'business'
+      ? textFrom('order-plan')
+      : t('Онлайн-запись на занятие', 'Online lesson booking') + '\n\n' + textFrom('plan')
+  function describe(type) {
+    fields.task.value = planText(type)
     clear.hidden = false
-    usingPlan = true
-    fields.service.value = 'web'
+    usingPlan = type
+    message.textContent = ''
+    fields.service.value = type
     $('#context').hidden = false
     requestId = crypto.randomUUID()
   }
@@ -326,8 +330,6 @@ async function setupForm() {
     view.open = handover.show
     requestId = handover.id
     $('#context').hidden = handover.hidden
-    if (handover.shortStock && page.page === 'business')
-      $('.order-example input[value="short"]').checked = true
   }
   for (const link of $$('[data-lang]')) {
     link.onclick = (e) => {
@@ -346,21 +348,24 @@ async function setupForm() {
         show: view.open,
         id: requestId,
         hidden: $('#context').hidden,
-        shortStock: $('.order-example input[value="short"]')?.checked,
+        order: order?.save(),
         demo: demo?.save(),
-        auto: usingPlan && fields.task.value === planText(),
+        auto: usingPlan && fields.task.value === planText(usingPlan),
       })
       link.hash = location.hash
     }
   }
-  if ($('#demo')) {
-    demo = (await import('./demo.js')).initDemo(t, track)
-    if (handover?.demo && handover.page === page.page && handover.until > Date.now()) {
-      demo.restore(handover.demo)
-      if (handover.auto) describe()
-    }
-    $('#usePlan').onclick = describe
+  const restored = handover?.page === page.page && handover.until > Date.now() ? handover : null
+  if ($('.logistics')) {
+    const { initOrder } = await import('./order.js')
+    order = initOrder(t, track, restored?.order, () => describe('business'))
   }
+  if ($('#booking')) {
+    demo = (await import('./demo.js')).initDemo(t, track)
+    if (restored?.demo) demo.restore(restored.demo)
+    $('#usePlan').onclick = () => describe('web')
+  }
+  if (restored?.auto) fields.task.value = planText(usingPlan)
 }
 
 const viewer = $('#screen-viewer')

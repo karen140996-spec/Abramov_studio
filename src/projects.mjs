@@ -152,7 +152,7 @@ function preview(project, options) {
 export function workSection(projects, path, t) {
   return `<section id="projects" class="section">
     <div class="line"><h2>${t('Примеры работ', 'Selected work')}</h2>
-    <a href="${path('home')}#demo" class="text-link">${icon('play')}${t('Демо записи на занятие', 'Booking demo')}</a></div>
+    <a href="${path('home')}#booking" class="text-link">${icon('play')}${t('Демо записи на занятие', 'Booking demo')}</a></div>
     <div class="work-grid">${Object.entries(projects)
       .map(
         ([id, project]) =>

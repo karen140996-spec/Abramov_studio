@@ -1,0 +1,706 @@
+/* Compact simulator shared by the home page and CRM/ERP service. */
+.logistics {
+  width: min(94%, 34rem);
+  min-width: 0;
+  justify-self: end;
+  position: relative;
+  isolation: isolate;
+}
+.logistics:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -11% -8%;
+  background: radial-gradient(circle, #a9afbf 1px, transparent 1.2px) center/19px 19px;
+  mask-image: radial-gradient(ellipse closest-side, black 68%, transparent 127%);
+  pointer-events: none;
+}
+.sim-label,
+.sim-head,
+.order-head,
+.order-head h2,
+.order-quantity,
+.step-control,
+.order-commands,
+.sim-switch,
+.inventory > div,
+.order-numbers,
+.sim-head button,
+.expand-sim {
+  display: flex;
+  align-items: center;
+}
+.sim-label,
+.sim-head,
+.order-quantity {
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+.sim-label {
+  margin: 0 0.25rem 0.8rem;
+}
+.expand-sim,
+.sim-head button {
+  justify-content: center;
+  gap: 0.38rem;
+  font-weight: 510;
+  font-size: 0.9rem;
+  color: var(--text);
+  min-height: 2rem;
+}
+.sim-head button {
+  min-height: 44px;
+}
+.sim-slot {
+  position: relative;
+  min-height: 28rem;
+}
+.order-card {
+  --inset: clamp(1rem, 1.65vw, 1.5rem);
+  background: #fff;
+  color: #181e2d;
+  border-radius: 21px;
+  border: 1px solid #dce1ed;
+  box-shadow:
+    0 22px 44px -19px #1a30532d,
+    0 4px 12px #1a30530a;
+  overflow: hidden;
+  position: relative;
+  container-type: inline-size;
+}
+.order-head {
+  gap: 0.55rem;
+  padding: 0.95rem var(--inset);
+  min-height: 4.1rem;
+}
+.order-head h2 {
+  gap: 0.48rem;
+  font-weight: 630;
+  font-size: clamp(1.1rem, 4.5cqw, 1.38rem);
+  letter-spacing: -0.043em;
+  white-space: nowrap;
+}
+.order-head h2 svg {
+  color: var(--blue);
+  width: 1.16em;
+  height: 1.16em;
+}
+.order-head button {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  color: var(--text);
+  border-radius: 8px;
+}
+.order-head button:last-child {
+  margin-right: -0.44rem;
+}
+.order-head button:not(:disabled):hover,
+.step-control button:not(:disabled):hover {
+  background: #ebf0ff;
+}
+.order-card button:disabled {
+  color: #8690a4;
+  cursor: default;
+}
+.order-status {
+  margin-right: auto;
+  border-radius: 40px;
+  background: #edf2ff;
+  color: #244eb7;
+  padding: 0.28rem 0.68rem;
+  font-size: 0.82rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.order-status:empty {
+  visibility: hidden;
+}
+.order-card[data-step='draft']:not([data-supply='local']) .order-status,
+.order-card[data-step='approval'] .order-status {
+  background: #fff1d6;
+  color: #8c4706;
+}
+.order-card:is([data-step='done'], [data-step='ready'], [data-supply='local']) .order-status {
+  background: #ddf6ed;
+  color: #056049;
+}
+.route-map {
+  position: relative;
+  overflow: hidden;
+  border-block: 1px solid #e6ecf5;
+}
+.route-map > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.route-map .lane {
+  stroke: #2657f6;
+  stroke-width: 3.5;
+  stroke-dasharray: 7 7;
+  stroke-linecap: round;
+}
+.route-map .route-delivery,
+.order-card[data-sent='false'] .route-delivery {
+  opacity: 0;
+}
+.order-card[data-sent='true'] .route-delivery {
+  opacity: 1;
+}
+.order-card[data-step='done'] .client-lane {
+  stroke: #0d9879;
+  stroke-dasharray: none;
+}
+.order-card:is([data-supply='local'], [data-step='ready'], [data-step='done']) .branch-lane {
+  opacity: 0.16;
+}
+.order-card[data-supply='purchase'] .branch-lane {
+  stroke: #cf7718;
+}
+
+[data-step='draft'] .delivery-truck {
+  transform: translate(-40px, -20px);
+}
+[data-sent='true'] .delivery-truck {
+  transform: translate(167px, -16px);
+}
+[data-step='done'] .delivery-truck {
+  transform: translate(167px, -16px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-step='inbound'] .branch-lane,
+  [data-step='ready'] .client-lane {
+    animation: carry 0.85s linear infinite;
+  }
+}
+@keyframes carry {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+.map-tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-size: clamp(0.78rem, 2.95cqw, 0.94rem);
+  font-weight: 540;
+  background: white;
+  padding: 0.24em 0.61em;
+  border-radius: 7px;
+  box-shadow:
+    0 2px 7px #17346620,
+    0 0 0 1px #1c3c6d0b;
+}
+.map-tag b {
+  color: var(--darkblue);
+  font-weight: 670;
+}
+.tag-main {
+  left: 18%;
+  top: 82%;
+}
+.tag-source {
+  left: 51.5%;
+  top: 58%;
+}
+.tag-client {
+  left: 83%;
+  top: 82%;
+}
+[data-sent='true'] .tag-client b {
+  color: #056049;
+}
+.order-body {
+  padding: 1.05rem var(--inset) 1.35rem;
+}
+.order-quantity label {
+  font-weight: 580;
+  font-size: 1.05rem;
+  letter-spacing: -0.03em;
+}
+.step-control {
+  border: 1px solid #d7dbe3;
+  border-radius: 10px;
+  background: white;
+}
+.step-control button {
+  display: grid;
+  place-items: center;
+  color: var(--darkblue);
+  width: 2.38rem;
+  height: 2.38rem;
+  border-radius: 9px;
+}
+.step-control input {
+  width: 2.8rem;
+  min-width: 0;
+  border: none;
+  border-inline: 1px solid #e1e4ea;
+  line-height: 1.3;
+  font-weight: 620;
+  text-align: center;
+  appearance: textfield;
+  font-variant-numeric: tabular-nums;
+}
+.step-control input::-webkit-inner-spin-button,
+.step-control input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.stock-note,
+.order-progress p,
+.sim-detail p {
+  font-size: 0.94rem;
+  line-height: 1.43;
+  color: var(--text);
+}
+.stock-note {
+  margin: 0.8rem 0 0.72rem;
+}
+.sourcing {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+.sourcing button {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  align-items: flex-start;
+  padding: 0.66rem 0.8rem;
+  border: 1px solid #d6dae3;
+  border-radius: 11px;
+  gap: 0.18rem;
+  line-height: 1.3;
+  text-align: left;
+  letter-spacing: -0.02em;
+}
+.sourcing b {
+  font-weight: 580;
+  font-size: 0.95rem;
+}
+.sourcing span {
+  font-size: 0.875rem;
+  color: var(--text);
+}
+.sourcing button:disabled {
+  background: #f6f7fa;
+}
+.sourcing button:disabled b {
+  color: #616673;
+}
+.sourcing svg {
+  position: absolute;
+  right: 0.68rem;
+  top: 0.8rem;
+  width: 16px;
+  height: 16px;
+  visibility: hidden;
+}
+.sourcing [aria-pressed='true'] svg {
+  visibility: visible;
+}
+.sourcing [aria-pressed='true'] {
+  color: var(--darkblue);
+  background: #f2f6ff;
+  box-shadow: inset 0 0 0 0.4px var(--blue);
+  border-color: var(--blue);
+}
+.sourcing button:hover:not(:disabled) {
+  border-color: var(--blue);
+}
+.order-commands {
+  margin-top: 1.05rem;
+  gap: 0.6rem;
+}
+.order-commands .btn {
+  flex: 1 1 auto;
+  min-height: 3rem;
+  padding: 0.75rem 0.83rem;
+  border-radius: 10px;
+  font-size: 1rem;
+  align-self: stretch;
+}
+.order-progress {
+  min-height: 9.66rem;
+}
+.order-progress h3 {
+  margin: 1.15rem 0 0.45rem;
+  font-size: 1.26rem;
+}
+.order-progress h3 + p {
+  margin-top: 0.2rem;
+}
+.order-numbers,
+.inventory > div {
+  align-items: start;
+}
+.order-numbers {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.75rem;
+}
+.order-numbers > div,
+.inventory > div > span {
+  flex: 1;
+  color: var(--text);
+  font-size: 0.875rem;
+}
+.order-numbers b,
+.inventory > div b {
+  display: block;
+  color: var(--ink);
+  font-size: 1.48rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.order-numbers > div:nth-child(2) b {
+  color: var(--blue);
+}
+.order-numbers > div:last-child b {
+  color: #06765a;
+}
+@container (max-width:415px) {
+  .sourcing button {
+    padding: 0.65rem 0.58rem;
+  }
+  .sourcing b {
+    font-size: 0.89rem;
+  }
+  .sourcing span {
+    font-size: 0.82rem;
+  }
+  .sourcing svg {
+    right: 0.4rem;
+    top: auto;
+    bottom: 0.68rem;
+  }
+  .order-head {
+    gap: 0.28rem;
+    padding-block: 0.55rem;
+    min-height: 3.5rem;
+  }
+  .order-head h2 {
+    font-size: 1.05rem;
+    gap: 0.32rem;
+  }
+  .order-status {
+    font-size: 0.76rem;
+    padding: 0.24rem 0.5rem;
+  }
+  .order-quantity label {
+    font-size: 1rem;
+  }
+  .order-body {
+    padding-block: 0.9rem 1rem;
+  }
+  .order-commands .btn {
+    font-size: 0.93rem;
+    padding: 0.72rem 0.5rem;
+  }
+  .order-numbers > div {
+    font-size: 0.8rem;
+  }
+}
+@container (max-width:345px) {
+  .order-head h2 > svg,
+  .sourcing svg {
+    display: none;
+  }
+  .order-head button:last-child {
+    margin-right: -0.1rem;
+  }
+  .order-head h2 {
+    font-size: 0.98rem;
+  }
+  .order-head {
+    padding-inline: 0.77rem;
+  }
+  .order-status {
+    padding: 0.23rem 0.37rem;
+    white-space: normal;
+    line-height: 1.1;
+    text-align: center;
+  }
+  .order-head button {
+    min-width: 30px;
+  }
+  .order-commands {
+    flex-direction: column;
+  }
+  .order-body {
+    padding-inline: 0.77rem;
+  }
+  .step-control button {
+    width: 2.1rem;
+  }
+  .step-control input {
+    width: 2.25rem;
+  }
+  .sourcing b {
+    font-size: 0.875rem;
+  }
+}
+/* The expanded view moves the same controls into a native modal. */
+body:has(.sim-window[open]) {
+  overflow: hidden;
+}
+.sim-window {
+  border: 1px solid #dce1ed;
+  border-radius: 24px;
+  background: var(--paper);
+  width: min(65rem, 96vw);
+  max-width: none;
+  max-height: 94dvh;
+  color: var(--ink);
+  padding: 0;
+  overscroll-behavior: contain;
+}
+.sim-window::backdrop {
+  background: #0e18288c;
+  backdrop-filter: blur(4px);
+}
+.sim-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper);
+  padding: 0.7rem 1.65rem;
+}
+.sim-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2.4vw, 2.1rem);
+  padding: 0 1.65rem 1.65rem;
+}
+.sim-window .order-card {
+  box-shadow: 0 6px 22px #1a30530a;
+}
+.sim-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+.sim-switch {
+  gap: 1.5rem;
+  border-bottom: 1px solid #d4d8df;
+}
+.sim-switch button {
+  font-size: 1rem;
+  font-weight: 560;
+  padding: 1rem 0 0.85rem;
+  border-bottom: 2px solid transparent;
+}
+.sim-switch button[aria-pressed='true'] {
+  border-color: var(--blue);
+  color: var(--darkblue);
+}
+.sim-detail h3 {
+  font-size: 1.12rem;
+}
+.sim-detail p {
+  margin: 0.4rem 0 1rem;
+}
+.sim-detail .text-link {
+  margin-bottom: 1.15rem;
+}
+.sim-detail .btn {
+  font-size: 1rem;
+  min-height: 3rem;
+  padding: 0.8rem 1rem;
+  margin-top: auto;
+}
+.inventory > div {
+  margin: 0.8rem 0 1rem;
+}
+.activity-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  overflow: auto;
+  max-height: 13.8rem;
+}
+.activity-list li {
+  position: relative;
+  display: grid;
+  gap: 0.68rem;
+  grid-template-columns: 5.5rem 1fr;
+  align-items: baseline;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--rule);
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.4;
+}
+.activity-list li:before {
+  content: none;
+}
+.activity-list b {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--darkblue);
+}
+.activity-list span {
+  color: var(--ink);
+}
+.activity-list li:first-child span {
+  font-weight: 570;
+}
+.sim-detail [data-view='plan'] p + h3 {
+  margin-top: 1.15rem;
+}
+.sim-detail [data-view='plan'] button {
+  font-weight: 550;
+}
+@media (max-width: 800px) {
+  .logistics {
+    margin: 2.8rem auto 0;
+    width: min(100%, 32rem);
+  }
+  .logistics:before {
+    inset: -6% -5%;
+  }
+  .business-hero .logistics {
+    margin-top: 0;
+  }
+  .sim-window {
+    width: min(98vw, 34rem);
+    border-radius: 17px;
+    max-height: 96dvh;
+  }
+  .sim-head {
+    padding: 0.4rem 0.9rem;
+  }
+  .sim-layout {
+    display: block;
+    padding: 0 0.75rem 1rem;
+  }
+  .sim-detail {
+    margin-top: 0.5rem;
+    padding: 0 0.5rem;
+  }
+  .sim-switch {
+    gap: 0.9rem;
+    justify-content: space-between;
+  }
+  .sim-switch button {
+    font-size: 0.92rem;
+  }
+  .activity-list {
+    max-height: none;
+  }
+  .sim-window .order-card {
+    --inset: 1rem;
+  }
+  .sim-window .order-head {
+    scroll-margin-top: 5rem;
+  }
+  .sim-label > .caption,
+  .sim-head > .caption,
+  .expand-sim,
+  .sim-head button {
+    font-size: 0.83rem;
+  }
+  .sim-head .caption svg {
+    display: none;
+  }
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  .logistics {
+    width: 97%;
+  }
+  .logistics:before {
+    inset: -6% -4%;
+  }
+  .sim-layout {
+    padding: 0 1rem 1rem;
+    gap: 1.1rem;
+  }
+  .sim-switch {
+    gap: 0.9rem;
+  }
+}
+@media (min-width: 801px) and (max-width: 900px) {
+  .business-hero .logistics {
+    justify-self: start;
+  }
+}
+/* The smaller booking demo stays beside its scope planner. */
+#scope {
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+}
+#scope .workbench {
+  margin-top: 5.3rem;
+  padding: 0;
+  scroll-margin-top: 5rem;
+}
+#scope .draft {
+  max-width: 88%;
+}
+#scope .spec {
+  margin-top: 0.25rem;
+}
+#scope .pointer {
+  right: -4%;
+}
+#scope .pointer span {
+  left: 9px;
+}
+#scope .more-examples {
+  border-top: 1px solid var(--rule);
+  padding-top: 1.6rem;
+}
+@media (max-width: 800px) {
+  #scope {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.9rem;
+  }
+  #scope .draft {
+    max-width: 94%;
+  }
+  #scope .pointer {
+    right: -1%;
+  }
+  #scope .pointer span {
+    left: 3px;
+  }
+}
+
+.order-insight {
+  padding: 0.9rem 1rem;
+  margin: 1rem 0;
+  background: #ecf1ff;
+  border-radius: 11px;
+  color: #1d3785;
+}
+.order-insight strong {
+  font-weight: 590;
+}
+.order-insight p {
+  color: #364971;
+  margin: 0.22rem 0 0;
+  line-height: 1.4;
+}
+.sim-window .sim-switch {
+  scroll-margin-top: 4.5rem;
+}
+@media (max-width: 510px) {
+  .sim-slot {
+    min-height: 24rem;
+  }
+  .sim-head button {
+    gap: 0.2rem;
+  }
+  .sim-switch button {
+    font-size: 0.88rem;
+  }
+}

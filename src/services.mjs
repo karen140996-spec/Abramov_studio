@@ -154,27 +154,6 @@ export const serviceCopy = {
           'Реализуем необходимые функции, перенесём данные и проверим решение с сотрудниками одного подразделения. По итогам пилота решим, что скорректировать перед подключением других отделов.',
         ],
       ],
-      order: {
-        title: 'Как проходит оптовый заказ',
-        situation:
-          'Клиент заказал 12 коробок. Менеджеру нужно назвать дату отгрузки. Посмотрите, как ответ зависит от остатков на складе.',
-        scenarios: [
-          [
-            'Всё в наличии',
-            'На складе есть все 12 коробок. Система резервирует их и передаёт задание на сборку.',
-            'Менеджер видит подтверждённую дату отгрузки и сообщает её клиенту.',
-          ],
-          [
-            'Товара не хватает',
-            'Система резервирует 8 коробок со склада и создаёт заявку на закупку недостающих 4 коробок.',
-            'Менеджер видит дефицит и может согласовать с клиентом частичную поставку или дождаться даты пополнения.',
-          ],
-        ],
-        sales: 'Продажи',
-        entry: 'Менеджер создаёт заказ на 12 коробок. Данные о товарах и количестве поступают на склад.',
-        warehouse: 'Склад и закупки',
-        reply: 'Ответ клиенту',
-      },
       work: 'Согласуем роли и права доступа, разработаем рабочие экраны, настроим автоматические действия и обмен данными. Подготовим сценарии приёмки и инструкции для сотрудников.',
       owner:
         'Понадобится человек, который знает процесс и может согласовать изменения. Для начала достаточно описать один случай, когда работа остановилась или сотрудникам пришлось повторять действия.',
@@ -408,28 +387,6 @@ export const serviceCopy = {
           'We build the first release, migrate records and run a pilot with one department. Feedback from the pilot guides changes before other teams join.',
         ],
       ],
-      order: {
-        title: 'A wholesale order from sales to shipping',
-        situation:
-          'A customer orders 12 boxes and needs a shipping date. Change the stock level to see how the sales team’s next step changes.',
-        scenarios: [
-          [
-            'In stock',
-            'All 12 boxes are available. The system reserves them and sends a picking request to the warehouse.',
-            'The sales rep sees the confirmed shipping date and shares it with the customer.',
-          ],
-          [
-            'Short on stock',
-            'Only 8 boxes are available. The system reserves them and raises a purchase request for the remaining 4.',
-            'The rep can offer a partial shipment or wait for a restock date before making a commitment.',
-          ],
-        ],
-        sales: 'Sales',
-        entry:
-          'A sales rep enters an order for 12 boxes. The warehouse receives the items and quantities automatically.',
-        warehouse: 'Inventory and purchasing',
-        reply: 'Customer update',
-      },
       work: 'We define access by role, build staff interfaces, automate recurring actions and connect systems. We also prepare acceptance tests and instructions for the people using the software.',
       owner:
         'Choose a process owner who can explain current practices and approve changes. Start with one example of a delay or a task that employees have to repeat.',

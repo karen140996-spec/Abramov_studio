@@ -183,16 +183,7 @@ export function initDemo(t, track) {
     start()
     change(paid ? 'payment' : 'success')
   }
-  by('demo').addEventListener('click', start, { once: true })
-  document.querySelectorAll('[data-play]').forEach(
-    (link) =>
-      (link.onclick = () => {
-        start()
-        requestAnimationFrame(() => {
-          ;(step === 'choose' ? lesson : result.querySelector('h3')).focus({ preventScroll: true })
-        })
-      }),
-  )
+  by('booking').addEventListener('click', start, { once: true })
   function restore(state) {
     if (state) {
       ;({ paid, branches, slot, step } = state)

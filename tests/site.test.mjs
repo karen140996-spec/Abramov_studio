@@ -232,3 +232,39 @@ test('Business analysis, CRM and ERP are discoverable and stored as a separate e
     db.close()
   }
 })
+
+test('Order simulator conserves stock through every route, including partial fulfilment and rollback', async () => {
+  const { calculate } = await import('../public/order.js')
+  for (let qty = 1; qty <= 24; qty++)
+    for (const source of ['branch', 'buy']) {
+      const draft = calculate(qty, source)
+      const needed = Math.max(0, qty - 8)
+      const buy = needed > 6 || (needed > 0 && source === 'buy')
+      assert.equal(draft.wait, buy ? 3 : needed ? 1 : 0)
+      assert.equal(draft.buy, buy)
+      for (const split of needed ? [true, false] : [false]) {
+        const actions = [
+          'reserve',
+          ...(split ? ['partial'] : []),
+          ...(buy ? ['approve'] : []),
+          ...(needed ? ['receive'] : []),
+          'ship',
+        ]
+        for (let i = 1; i <= actions.length; i++) {
+          const s = calculate(qty, source, actions.slice(0, i))
+          assert.equal(s.incoming + s.reserved + s.sent, qty)
+          assert.equal(s.a + s.b + s.incoming + s.reserved + s.sent, 14 + (buy ? needed : 0))
+          assert.ok([s.a, s.b, s.reserved, s.incoming, s.sent].every((n) => n >= 0))
+          assert.equal(s.actions.length, i)
+        }
+        const final = calculate(qty, source, actions)
+        assert.equal(final.sent, qty)
+        assert.equal(final.step, 'done')
+        assert.equal(final.day, draft.wait)
+        assert.deepEqual(calculate(qty, source, [...actions, 'ship']), final)
+        assert.equal(calculate(qty, source, actions.slice(0, -1)).step, 'ready')
+      }
+    }
+  assert.equal(calculate(12, 'buy', ['reserve', 'receive', 'ship']).sent, 0)
+  assert.equal(calculate(12, 'branch', ['reserve', 'partial', 'partial']).sent, 8)
+})
